@@ -332,6 +332,8 @@ func encodeToMP3(_ input: URL, mode: EncodeMode, progress: (Double) -> Void) thr
     var mp3Buf = [UInt8](repeating: 0, count: 65536)
     let totalFrames = max(CMTimeGetSeconds(asset.duration) * srcRate, 1)
     var doneFrames = 0.0
+    // LAME insère lui-même une trame vide en tête du premier bloc encodé ;
+    // on la remplace par la trame Xing/LAME complétée après le flush.
 
     while let sb = out.copyNextSampleBuffer() {
         let numFrames = CMSampleBufferGetNumSamples(sb)
@@ -365,8 +367,13 @@ func encodeToMP3(_ input: URL, mode: EncodeMode, progress: (Double) -> Void) thr
     if rd.status == .failed {
         throw EncodeError(msg: "erreur de décodage: \(rd.error?.localizedDescription ?? "inconnu")")
     }
-    let gotf = Int(lame_encode_flush(lg, &mp3Buf, Int32(mp3Buf.count)))
+    let gotf = Int(lame_encode_flush_nogap(lg, &mp3Buf, Int32(mp3Buf.count)))
     if gotf > 0 { mp3.append(contentsOf: mp3Buf[0..<gotf]) }
+    let tagLen = Int(lame_get_lametag_frame(lg, &mp3Buf, mp3Buf.count))
+    if tagLen > 0, tagLen <= mp3.count {
+        // trame complétée (nombre de trames/octets réels) → remplace la trame vide de tête
+        mp3.replaceSubrange(0..<tagLen, with: mp3Buf[0..<tagLen])
+    }
     return mp3
 }
 
