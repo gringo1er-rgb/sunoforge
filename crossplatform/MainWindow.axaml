@@ -1,0 +1,49 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SunoForge"
+        x:Class="SunoForge.MainWindow"
+        Title="SunoForge v1.1 — Suno → MP3"
+        Width="900" Height="640" MinWidth="760" MinHeight="520">
+  <DockPanel Margin="12" DragDrop.AllowDrop="True" DragDrop.Drop="OnDrop" DragDrop.DragOver="OnDragOver">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8">
+      <Button Content="Ajouter des musiques…" Click="OnAddAudio"/>
+      <Button Content="Ajouter métadonnées (.txt/.json)…" Click="OnAddMeta"/>
+      <Button Content="Dossier de sortie…" Click="OnPickOutput"/>
+    </StackPanel>
+    <TextBlock x:Name="OutputLabel" DockPanel.Dock="Top" Margin="2,8,2,4"
+               Foreground="Gray" TextTrimming="CharacterEllipsis" Text="Sortie : —"/>
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+        <ProgressBar x:Name="Progress" Grid.Column="0" Height="16" Minimum="0" Maximum="100"
+                     VerticalAlignment="Center"/>
+        <ComboBox x:Name="BitrateBox" Grid.Column="1" MinWidth="170" FontSize="12"/>
+        <CheckBox x:Name="RenameCheck" Grid.Column="2" Content="Renommer en « Artiste – Titre »"
+                  IsChecked="True" FontSize="12" VerticalAlignment="Center"/>
+        <Button x:Name="ConvertButton" Grid.Column="3" Classes="accent" Content="Convertir"
+                Click="OnConvert" Padding="16,6"/>
+      </Grid>
+      <TextBlock x:Name="StatusLabel" Foreground="Gray" FontSize="12"
+                 Text="Glissez vos fichiers .m4a et .txt ici."/>
+      <Border BorderThickness="1" BorderBrush="Gray" Height="110">
+        <TextBox x:Name="LogBox" IsReadOnly="True" FontFamily="Consolas,Menlo,monospace"
+                 FontSize="11" Background="Transparent" BorderThickness="0"/>
+      </Border>
+    </StackPanel>
+    <Border BorderThickness="1" BorderBrush="Gray" Margin="0,4">
+      <ListBox x:Name="TrackList" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="local:RowItem">
+            <Grid ColumnDefinitions="3*,2*,0.8*,0.8*,2*" Margin="0,2">
+              <TextBlock Grid.Column="0" Text="{Binding FileName}" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="2" Text="{Binding MetaMark}" HorizontalAlignment="Center"/>
+              <TextBlock Grid.Column="3" Text="{Binding CoverMark}" HorizontalAlignment="Center"/>
+              <TextBlock Grid.Column="4" Text="{Binding Status}" Foreground="Gray"
+                         TextTrimming="CharacterEllipsis"/>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </DockPanel>
+</Window>

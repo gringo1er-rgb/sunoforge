@@ -1,8 +1,21 @@
 # SunoForge
 
-Convertit vos pistes **Suno** (`.m4a`) en **MP3** avec métadonnées complètes et **pochette téléchargée** — en lot, en un glisser-déposer. Application macOS native (Swift/AppKit), encodeur **LAME** intégré, **aucune dépendance à installer**.
+Convertit vos pistes **Suno** (`.m4a`) en **MP3** avec métadonnées complètes et **pochette téléchargée** — en lot, en un glisser-déposer. Versions **macOS** (Swift/AppKit natif, LAME intégré), **Windows** et **Ubuntu** (C#/.NET Avalonia, moteur ffmpeg). **Aucune dépendance à installer.**
 
-![plateforme](https://img.shields.io/badge/plateforme-macOS%2013%2B-blue) ![arch](https://img.shields.io/badge/architecture-universelle%20(arm64%20%2B%20x86__64)-lightgrey) ![licence](https://img.shields.io/badge/licence-MIT-green)
+![plateformes](https://img.shields.io/badge/plateformes-macOS%20·%20Windows%20·%20Ubuntu-blue) ![licence](https://img.shields.io/badge/licence-MIT-green)
+
+## Télécharger
+
+Depuis la [dernière release](../../releases/latest) :
+
+| Plateforme | Fichier | Installation |
+|---|---|---|
+| macOS 13+ (universel arm64+x86_64) | `SunoForge.zip` | Dézipper → glisser dans Applications |
+| Windows 10/11 x64 | `SunoForge-Windows-x64.zip` | Dézipper → double-cliquer `SunoForge.exe` (SmartScreen : « Plus d'informations → Exécuter quand même ») |
+| Ubuntu x86_64 | `suno-forge_1.1-1_amd64.deb` | `sudo apt install ./suno-forge_1.1-1_amd64.deb` (ffmpeg installé automatiquement) |
+| Ubuntu portable | `SunoForge-Ubuntu-x86_64.tar.gz` | Détarer → `./SunoForge` (ffmpeg requis) |
+
+Chaque release publie un `SHA256SUMS.txt`.
 
 ## Pourquoi
 
@@ -15,7 +28,7 @@ Les exports Suno sont des `.m4a` (Opus dans un conteneur MP4) sans tags ID3 ni i
 - traitement **par lots** avec appariement automatique audio ↔ métadonnées ;
 - **dossier de sortie au choix**, mémorisé.
 
-## Installation
+## Installation (macOS)
 
 1. Téléchargez `SunoForge.zip` depuis la [dernière release](../../releases/latest) et décompressez-le (double-clic sur le `.zip`).
 2. Glissez `SunoForge.app` dans le dossier **Applications**.
@@ -43,7 +56,25 @@ Sorties nommées `Artiste - Titre.mp3` (décochable). Un `.mp3` fourni en entré
 
 Le `.txt` d'accompagnement généré par les outils d'export Suno, contenant les sections `--- Track Information ---`, `--- Creation Details ---`, `--- Lyrics ---`, `Cover Art URL:` et le bloc JSON `--- Raw API Response ---`. Les sections texte servent de repli si le JSON est absent.
 
-## Mode ligne de commande
+## Versions Windows et Ubuntu (`crossplatform/`)
+
+Même interface (glisser-déposer, lots, dossier de sortie, débits), moteur différent :
+**ffmpeg** (décodage Opus/AAC + encodage libmp3lame) piloté par une app **C#/.NET 8 + Avalonia**,
+tags ID3v2.3 écrits par le même algorithme que la version macOS (`Engine/Id3.cs`).
+
+- Windows : le `ffmpeg.exe` est inclus dans le zip, à laisser à côté de `SunoForge.exe`.
+- Ubuntu : le `.deb` dépend du paquet `ffmpeg` officiel.
+- Les deux binaires sont autonomes (.NET self-contained) : rien d'autre à installer.
+
+Reconstruire :
+
+```bash
+cd crossplatform
+dotnet publish -c Release -r win-x64    --self-contained true -p:PublishSingleFile=true -o publish/win
+dotnet publish -c Release -r linux-x64  --self-contained true -p:PublishSingleFile=true -o publish/linux
+```
+
+## Mode ligne de commande (toutes plateformes)
 
 ```bash
 SunoForge.app/Contents/MacOS/SunoForge --cli \
